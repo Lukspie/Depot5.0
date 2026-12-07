@@ -190,16 +190,16 @@ Aplikácia beží aj v Azure (Container Apps + Azure Database for PostgreSQL, re
 
 **https://depot-app.ashystone-b52d08aa.spaincentral.azurecontainerapps.io**
 
-| Používateľ | Rola |
-| --- | --- |
-| `admin` | Administrátor |
-| `dispecer`, `dispecer2`, `dispecer3` | Dispečer (ranná, poobedná, nočná zmena) |
-| `operator` | Operátor nakládky |
-| `ochranka` | Ochranka |
-| `kurier01` … `kurier08`, `kurierza01` … `kurierza04`, `kurierba01` … `kurierba03` | Kuriér |
-| `udrzbar` | Údržbár elektrických dodávok |
+| Používateľ | Rola | Heslo (Azure) |
+| --- | --- | --- |
+| `admin` | Administrátor | `9BCKq7DSJLOu` |
+| `dispecer`, `dispecer2`, `dispecer3` | Dispečer (ranná, poobedná, nočná zmena) | `qG7QUFVH923s` |
+| `operator` | Operátor nakládky | `vST8ult9STBN` |
+| `ochranka` | Ochranka | `KwEU4JZhLdyT` |
+| `kurier01` … `kurier08`, `kurierza01` … `kurierza04`, `kurierba01` … `kurierba03` | Kuriér | `dDXAWwOLAVME` |
+| `udrzbar` | Údržbár elektrických dodávok | `52uDICrmFeeZ` |
 
-Heslá v Azure sú iné ako demo heslá z `.env.example` a **nie sú v repozitári** (aplikácia je verejne dostupná). Dostaneš ich od člena tímu, ktorý nasadenie spravuje.
+Heslá platia len pre Azure, lokálne sú demo heslá z `.env`. Sú tu kvôli prezentácii: pred odovzdaním alebo zverejnením repozitára ich zmeň (admin v *Administrácia → Používatelia*).
 
 | Zdroj (resource group `rg-depot50`) | Názov |
 | --- | --- |
