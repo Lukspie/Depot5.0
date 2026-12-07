@@ -184,6 +184,59 @@ História pre tréning ML (6 mesiacov jázd a metrík skenerov do `ml/data/`, mi
 cd telematics && npm ci && npm run gen:history -- --days 180 --out ../ml/data
 ```
 
+## Nasadenie v Azure
+
+Aplikácia beží aj v Azure (Container Apps + Azure Database for PostgreSQL, región Spain Central):
+
+**https://depot-app.ashystone-b52d08aa.spaincentral.azurecontainerapps.io**
+
+| Používateľ | Rola |
+| --- | --- |
+| `admin` | Administrátor |
+| `dispecer`, `dispecer2`, `dispecer3` | Dispečer (ranná, poobedná, nočná zmena) |
+| `operator` | Operátor nakládky |
+| `ochranka` | Ochranka |
+| `kurier01` … `kurier08`, `kurierza01` … `kurierza04`, `kurierba01` … `kurierba03` | Kuriér |
+| `udrzbar` | Údržbár elektrických dodávok |
+
+Heslá v Azure sú iné ako demo heslá z `.env.example` a **nie sú v repozitári** (aplikácia je verejne dostupná). Dostaneš ich od člena tímu, ktorý nasadenie spravuje.
+
+| Zdroj (resource group `rg-depot50`) | Názov |
+| --- | --- |
+| Container Apps | `depot-app`, `depot-telematics` (každá 1 replika) |
+| PostgreSQL Flexible Server B1ms | `depot50-pg-0otaze-es` (databázy `depotrack_wms`, `depotrack_telemetry`) |
+| Container Registry | `depot50acr0otaze` |
+
+Nová verzia: lokálne `docker compose build`, potom `az acr login -n depot50acr0otaze`, `docker tag` + `docker push` image do registra a `az containerapp update -g rg-depot50 -n depot-app --image depot50acr0otaze.azurecr.io/depot-app:<verzia>` (rovnako `depot-telematics`). Študentské predplatné nepovoľuje `az acr build`.
+Šetrenie kreditu: `az containerapp update … --min-replicas 0 --max-replicas 0` pre obe aplikácie a `az postgres flexible-server stop -g rg-depot50 -n depot50-pg-0otaze-es`.
+
+## Dataset prediktívnej údržby dodávok (Fáza 8)
+
+Modul *Údržba dodávok* sa učí na verejnom datasete:
+
+| | |
+| --- | --- |
+| Zdroj | Kaggle [EVIoT-PredictiveMaint](https://www.kaggle.com/datasets/datasetengineer/eviot-predictivemaint-dataset) (autor datasetengineer) |
+| Licencia | CC BY-NC-SA 4.0 (nekomerčné použitie, uviesť zdroj) |
+| Súbor | `EV_Predictive_Maintenance_Dataset_15min.csv`, 89 MB |
+| Obsah | 175 393 riadkov po 15 minútach (2020–2024), 24 senzorov (batéria, motor, brzdy, pneumatiky, prostredie, jazda) a 5 cieľov (porucha, RUL, TTF, zdravie komponentu, typ údržby) |
+
+**Súbor nie je v gite** (veľkosť, licencia). Stiahni ho z Kaggle (treba prihlásenie) do `ml/data/`.
+Natrénovaný model (`ml/artifacts/van_model.joblib`) a grafy (`docs/ml/`) v repozitári sú, takže aplikácia beží aj bez datasetu.
+
+Pretrénovanie:
+
+```bash
+pip install -r ml/requirements-host.txt
+python ml/ev_prepare.py        # čistenie, analýza, 2 grafy
+docker compose run --rm --no-deps -u root -v "$PWD/ml:/app/ml" app python ml/train_ev.py   # Git Bash: MSYS_NO_PATHCONV=1 a $(pwd -W)
+docker compose build app
+```
+
+**Dôležité zistenie:** pôvodné cieľové premenné datasetu nezávisia od senzorov (|r| < 0,01, oba modely na nich ROC-AUC 0,50). Štítky sa preto odvodzujú zo senzorov zdokumentovaným pravidlom.
+Po čistení ostáva 175 392 riadkov. Výsledok na teste (rok 2024): HistGradientBoosting F1 0,75, ROC-AUC 0,94, MAE zostávajúcej životnosti 22 dní. Random Forest dosahuje F1 0,74 a MAE 23 dní.
+Podrobnosti: [ml/README.md](ml/README.md#5-prediktívna-údržba-elektrických-dodávok-fáza-8), ADR-072 až 075 a [docs/fazy/faza-8-udrzba-dodavok.md](docs/fazy/faza-8-udrzba-dodavok.md).
+
 ## Vývoj a testy
 
 ```bash
