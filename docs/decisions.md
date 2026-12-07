@@ -797,3 +797,87 @@ Nové rozhodnutia pridávaj na koniec, staré neprepisuj. Ak sa rozhodnutie zmen
 - **Prístup:** `GET /line/*` v telematike majú dispečer, ochranka a administrátor, rovnako ako tieň v app. Ticket z app nesie claim `depot`: domovský sklad používateľa, `null` pre dispečera a administrátora, ktorí sklady prepínajú. Pre cudzí sklad route vráti 403 (ADR-068). Do app idú len prechody, ktoré by zariadenie naozaj nahlásilo: neprečítaný štítok na skeneri balík nepomenuje, preto nevytvorí udalosť, rovnako ako ranný sken linky. V paneli kontrolného bodu sú „nečítané“ balíky, nie pokusy (balík z tunela prejde 3×). Recirkulácia ostala podľa návrhu tímu (triedič nevie, či je štítok poškodený). Simulácia modeluje len poškodené štítky, preto kolá v nej čítanie nezlepšia.
 - **Predpoklady (overí tím):** „M“ v náčrte chápeme ako ručný vstup z vozíkov. Ďalšiu bránu „G“ nižšie nemodelujeme, layout pre ňu nemá dvere. Z dvoch červených značiek je prvá svetelná závora na konci zberného pásu (CP-BUD-ZB), druhá skener na mostíku. Dĺžky a rýchlosti pásov sú odhad: pásy 1,5 m/s, slučka 2 m/s, teleskopy 0,8 m/s. Ručné triedenie trvá 3–12 min na balík, dekódovanie 1–4 min. Vstupy večer: 70 % kuriéri, 20 % prechody, 10 % vozíky.
 - **Dôsledok:** Linka je dátami, nie kódom: skutočné rozmery Budimíra sa zmenia v seede bez zmeny tieňa či simulátora. Porovnanie variantov je simulácia nad tými istými balíkmi a dáta skladu nemení. Telematika si linky načíta znova, keď app naštartuje po nej. Na telefóne sa strecha otvára len hľadaním (tlačidlá kamery sú od 768 px).
+
+## ADR-072 Elektrické dodávky: batéria, nabíjanie a senzory ako čistá funkcia v telematike (Fáza 8)
+- **Kontext:**
+  - Zadanie predmetu chce modul prediktívnej údržby nad datasetom (min. 1 000 záznamov), napojený na existujúci IS s API, frontendom a databázou. Tím zvolil rolu údržbára elektrických dodávok v depe: parkovisko s nabíjačkami, dodávky sa nabíjajú v simulovanom čase, klik ukáže štatistiky a predikciu.
+  - Dodávky dnes v simulátore jazdia kolá (ADR-041, 063), ale batériu ani senzory nemajú.
+  - Lessons learned: nový stav v pamäti simulátora musí prežiť `restartDay` a replay. Simulátor nesmie volať internet.
+- **Rozhodnutie:**
+  - **Čistá funkcia** `vanTelemetryAt(seed, dodávka, okruh, t)` (`telematics/src/simulator/evs.ts`). Engine si nič nové nepamätá: hodnoty sa počítajú na požiadanie z okruhu dodávky (`courierOf`) a opráv, ktoré pošle app. Reset, replay ani skok času nenechajú starý stav a app si vie vypýtať aj minulé 15-min sloty.
+  - **Energia:** 110 kWh využiteľnej batérie (veľká e-dodávka, rajóny Košíc majú na grafe ulíc 130–210 km), 0,22 kWh/km a 0,1 kWh na zastávku, nabíjačka 11 kW AC, nad 80 % polovičný výkon. Dodávka ráno odchádza plná a po návrate sa pripojí na svoje miesto. Stavy sú `charging`, `charged`, `loading`, `driving`, `parked`.
+  - **Senzory** majú názvy stĺpcov datasetu (18 hodnôt, `contracts/van-telemetry.json` kontrolujú obe služby). Každá dodávka má vlastnú zdravú základňu z `rngFor(seed, "ev", ŠPZ)` v zdravom pásme datasetu, pomalé opotrebenie podľa dní a šum na 15-min slot.
+  - **Poruchy** sú epizódy jedného komponentu (batéria, motor, brzdy, pneumatiky), ktoré posunú jeho senzory do anomálneho režimu datasetu. Náhodné epizódy prichádzajú s pravdepodobnosťou 3 %/deň (`rngFor(seed, deň, "ev-fault", ŠPZ)`, vždy rovnaký počet ťahov) a trvajú do opravy. Tri **demo poruchy Budimíra** sa začnú každý prevádzkový deň ako zaručená degradácia skenera (ADR-024): KE-305KR prehriata batéria od 16:00 (5 h), KE-302KR brzdy od 15:00 (2 h), KE-307KR pomalý únik z pneumatiky od 19:00 (10 h).
+  - **Oprava:** hotové opatrenie „odstavenie“ alebo „nočný servis“ v app je oprava komponentu. App ju posiela s každou požiadavkou, epizódy toho komponentu, ktoré začali pred opravou, končia.
+  - **API:** `POST /internal/vans/telemetry` (service token): app pošle dodávky (ŠPZ, nabíjačka, opravy) a najviac 96 časov. Okrem aktuálneho okruhu (ujdené / celkové km) vracia aj najbližší okruh, ktorý ešte nezačal (plánovaný odchod a dĺžka), aby údržbár videl, kedy dodávka znova vyrazí. Prehliadač sa na telematiku nepýta, dáta ide cez app s rolou a skladom.
+- **Dôsledok:**
+  - Golden testy a doterajšie prúdy RNG sa nezmenili (152 testov telematiky prešlo bez úprav).
+  - Demo poruchy sa opakujú každý deň. Je to vedomé zjednodušenie pre ukážku, rovnako ako pri skeneri.
+  - Telemetria dodávok sa neukladá do db-telemetry. Je kedykoľvek dopočítateľná a app si ukladá to, čo hodnotila (ADR-074).
+
+## ADR-073 Dataset EVIoT-PredictiveMaint: čistenie, pôvodné ciele sú šum, štítky odvodené zo senzorov (Fáza 8)
+- **Kontext:**
+  - Dataset z Kaggle (`datasetengineer/eviot-predictivemaint-dataset`, CC BY-NC-SA 4.0): 175 393 riadkov po 15 min (2020–2024), 24 senzorov a ciele Failure_Probability (0/1), RUL, TTF, Component_Health_Score, Maintenance_Type.
+  - Analýza ukázala, že **ciele nezávisia od senzorov**: všetky |r| < 0,01, autokorelácia susedných riadkov 0,00 (každý riadok je vygenerovaný zvlášť). Oba algoritmy na pôvodných cieľoch dosiahli ROC-AUC 0,50 a MAE RUL horšie ako medián.
+  - Každý senzor má ~85 % hodnôt v úzkom zdravom pásme a ~15 % v oddelenom anomálnom režime. IQR (1,5×) by vyhodil 98 % riadkov.
+- **Rozhodnutie (schválené používateľom):**
+  - **Čistenie** (`ml/ev_prepare.py`, na hostovi, pandas + matplotlib): typy a časová pečiatka, chýbajúce hodnoty, duplikáty (aj časov), fyzikálne platné rozsahy a neúplný posledný rok (1 riadok z 1. 1. 2025). Anomálny režim sa **nečistí**, je to signál poruchy. Report je v `ml/artifacts/ev_data_report.json`.
+  - **2 vizualizácie:** korelačná matica senzorov a cieľov (dôkaz šumu) a rozdelenie 6 senzorov s pásmami (prečo nie IQR a odkiaľ sú hranice). `docs/ml/` a na stránke údržby.
+  - **Štítky zo senzorov** (`depotrack/ml/van.py`, zdieľané s inferenciou):
+    - stres komponentu je „noisy OR“ jeho senzorov: 0 v zdravom pásme (p25/p75), 1 pri kritickej hodnote (p01/p99), váhy 0,5–0,9,
+    - degradácia vozidla je noisy OR komponentov, všetky komponenty vážia rovnako,
+    - RUL = 365 d · exp(−3,085 · D²) s gaussovským šumom na D (σ 0,08) a log-normálnym na RUL (σ 0,15),
+    - porucha = RUL ≤ 30 dní (pri D ≈ 0,9: jeden komponent blízko kritickej hodnoty).
+  - **Úlohy a algoritmy** (`ml/train_ev.py`, v image app): klasifikácia poruchy do 30 dní a regresia RUL, **RandomForest vs. HistGradientBoosting**, plus triviálna baseline. Delenie podľa času: 2020–2022 tréning, 2023 validácia (prah podľa F1 a výber modelu), 2024 test. Finálny model sa učí na 2020–2023.
+  - **Výsledok na teste 2024:** HistGradientBoosting F1 0,75, ROC-AUC 0,94, MAE RUL 22 d (baseline 104 d). RandomForest je takmer rovnaký (F1 0,74, MAE 23 d), ale trénuje sa 16–66× dlhšie. Vybraný je HGB pre obe úlohy. Presné čísla sú v `ml/artifacts/van_model.json` a na záložke „Model a dáta“.
+- **Dôsledok:**
+  - Model sa učí zdokumentované pravidlo zo skutočných rozdelení senzorov datasetu, nie skutočné poruchy. Na obhajobe to treba povedať otvorene. Dôkaz, že s pôvodnými cieľmi to nejde, je v metrikách (`originalLabels`).
+  - Porúch je v dátach 21,5 %, lebo väčšina riadkov má aspoň jeden anomálny senzor. Je to vlastnosť datasetu, nie flotily.
+  - Prvé dve verzie pravidla (vážený súčet, potom nerovnaké váhy komponentov) nedovolili poruchu bŕzd ani pneumatík na kritickej hodnote. Odhalil to test demo porúch.
+  - Nové závislosti len na hostovi (`ml/requirements-host.txt`: pandas, matplotlib). Image app sa nemení. CSV (89 MB) je v `ml/data/` (gitignore), stiahne sa ručne.
+
+## ADR-074 Rola údržbár, API a databáza údržby dodávok (Fáza 8)
+- **Kontext:** Modul potrebuje vlastnú rolu, API, zobrazenie a uloženie do databázy. Platí ADR-017 (o prístupe rozhoduje backend) a ADR-068 (prístup podľa skladu).
+- **Rozhodnutie:**
+  - **Rola `maintenance`** (UI „Údržbár“): `ALTER TYPE user_role ADD VALUE` v migrácii `c6139942e51a`. Downgrade typ znova vytvorí bez nej a údržbárov zmaže. Demo účet `udrzbar` (domovský sklad Budimír) vznikne krokom seedu `users:v3` s heslom `SEED_MAINTENANCE_PASSWORD`. Údržbár sklad neprepína, admin áno. Telematika prijme ticket s touto rolou (hodiny v hlavičke).
+  - **Tabuľky db-wms:**
+    - `van_health_predictions`: jeden riadok na dodávku a 15-min slot. Obsahuje stav nabíjania, senzory (JSON), pravdepodobnosť poruchy, RUL, zdravie, komponent, stres a odporúčanie. Drží sa 7 dní.
+    - `van_maintenance_actions`: opatrenie so stavom `proposed → approved → done` (alebo `rejected`, `obsolete`). Obsahuje faktory rozhodnutia, alternatívy s nákladmi, zdôvodnenie, termín a poznámku.
+    - Druh a stav sú krátke reťazce validované Python enumom, nie PG enum: nové opatrenie nepotrebuje `ALTER TYPE`.
+  - **Úloha** `ml_job` (každých 5 sim. minút) hodnotí 15-min sloty, ktoré ešte nemá, aj spätne (najviac 1 deň), takže história nemá diery po skoku času. Keď sa čas vráti (čistý reset, situácia), budúce sloty zmaže. Pre posledný slot aktualizuje otvorené opatrenie a pri odstavení otvorí kritický alarm `other` s `ref_type = vehicle`. Alarm patrí skladu dodávky.
+  - **API** `/api/maintenance/*` (rola údržbár, admin vždy):
+    - `GET vans?depot=`: parkovisko s živým nabíjaním (telematika, cache 2 s) a poslednou predikciou,
+    - `GET vans/{ŠPZ}`: senzory voči pásmam, 24 h histórie, opatrenia,
+    - `POST actions/{id}/approve|reject|done` so zámkom riadku (`with_for_update`) a 409 pri zlom stave,
+    - `GET model`: metriky a report dát.
+    - Cudzí sklad vráti 403.
+  - **Frontend** `/maintenance` „Údržba dodávok“:
+    - SVG parkovisko s nabíjačkami (obrys = riziko, stĺpec = nabitie, animovaný kábel pri nabíjaní, prázdne miesto pri kole),
+    - fronta opatrení, tabuľka dodávok,
+    - detail s grafom 24 h, senzormi a porovnaním opatrení,
+    - záložka „Model a dáta“.
+    - Animácie rešpektujú `prefers-reduced-motion`.
+- **Dôsledok:** Údržbár vidí len svoje depo. Dispečer o odstavení vie z alarmu, plán okruhov sa ale automaticky nemení (ďalší rozvoj: náhradná dodávka v pláne).
+
+## ADR-075 Opatrenia z predikcie: očakávané náklady, bezpečnostné pravidlo, čas a priorita (Fáza 8)
+- **Kontext:** Zadanie chce aspoň 3 typy opatrení, ktoré zohľadnia aspoň 2 faktory (náklady, riziko, čas, priorita), a zdôvodnené odporúčanie.
+- **Rozhodnutie** (`app/src/depotrack/services/van_decision.py`, čistá funkcia `decide`):
+  - **4 opatrenia:**
+    - okamžité odstavenie a oprava,
+    - servis v nočnom okne 20:00–06:00 (dodávka aj tak stojí a nabíja sa),
+    - prevádzka s obmedzením (batéria do 80 % a pomalé nabíjanie, ľahší náklad, kratší rajón),
+    - sledovať.
+  - **Riziko:** pravdepodobnosť poruchy do 30 dní (klasifikátor) a RUL (regresor). Riziko za `h` hodín vychádza z konštantného hazardu.
+  - **Náklady (predpoklady prototypu, EUR):**
+    - oprava: batéria 900, motor 650, brzdy 280, pneumatiky 120,
+    - porucha na trase: odťah 250 + 1,6 × oprava + 4 € × polovica balíkov okruhu + náhradná dodávka 150 €/deň,
+    - obmedzenie 30 €/deň na 7 dní, ktoré nechá 40–70 % rizika podľa komponentu.
+  - **Čas:** oprava batérie (30 h) a motora (20 h) sa do nočného okna (10 h) nezmestí. Nočný servis je možný len vtedy, keď RUL vydrží do okna s rezervou 12 h.
+  - **Priorita:** počet balíkov na najbližšom okruhu dodávky (≥ 60 vysoká, ≥ 30 stredná). Plná dodávka má drahšiu poruchu, takže sa skôr koná.
+  - **Výber:** spomedzi uskutočniteľných opatrení to s najnižšími očakávanými nákladmi (cena + zvyšné riziko × cena poruchy).
+  - **Bezpečnostné pravidlá majú prednosť a vždy znamenajú odstavenie:**
+    - pravdepodobnosť ≥ 85 % alebo RUL < 3 dni,
+    - predikovaná porucha batérie: môže sa prehriať pri nabíjaní (požiar v depe) a jej oprava sa do nočného okna nezmestí. Bez tohto pravidla by cena vybrala obmedzenie (nabíjať do 80 %) aj pre prehriatu batériu.
+  - **Zdôvodnenie** je text pre údržbára s rizikom, komponentom a nákladmi alternatív. V UI je tabuľka všetkých štyroch možností.
+  - **Človek rozhoduje:** systém navrhne, údržbár schváli alebo zamietne a označí hotové. Nový, závažnejší návrh nahradí schválený.
+- **Dôsledok:** Odporúčanie je vysvetliteľné a testované (každé opatrenie má test, ktorý ho vyvolá). Čísla sú predpoklady, nie ceny dopravcu: sú na jednom mieste a tím ich vie zmeniť.

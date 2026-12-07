@@ -1,0 +1,208 @@
+{
+  "task": "failure within 30 days (classification) and remaining useful life in days (regression)",
+  "data": "Kaggle EVIoT-PredictiveMaint (15-min rows 2020-2024), labels derived from the sensors (ADR-073)",
+  "features": [
+    "SoH",
+    "Battery_Voltage",
+    "Battery_Temperature",
+    "Charge_Cycles",
+    "Motor_Temperature",
+    "Motor_Vibration",
+    "Power_Consumption",
+    "Brake_Pad_Wear",
+    "Brake_Pressure",
+    "Reg_Brake_Efficiency",
+    "Tire_Pressure",
+    "Tire_Temperature",
+    "Suspension_Load",
+    "Ambient_Temperature",
+    "Load_Weight",
+    "Route_Roughness",
+    "Distance_Traveled"
+  ],
+  "split": {
+    "train": "2020-2022",
+    "validation": "2023",
+    "test": "2024",
+    "rows": {
+      "train": 105216,
+      "validation": 35040,
+      "test": 35136
+    }
+  },
+  "failureRate": 0.2151,
+  "labelRule": {
+    "maxRulDays": 365.0,
+    "decay": 3.085,
+    "latentNoise": 0.08,
+    "rulNoise": 0.15
+  },
+  "classification": {
+    "RandomForest": {
+      "accuracy": 0.8692,
+      "precision": 0.6515,
+      "recall": 0.8581,
+      "f1": 0.7407,
+      "rocAuc": 0.9382,
+      "threshold": 0.5,
+      "confusion": {
+        "tn": 23979,
+        "fp": 3510,
+        "fn": 1085,
+        "tp": 6562
+      },
+      "validationF1": 0.7428,
+      "trainSeconds": 44.2
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.872,
+      "precision": 0.6571,
+      "recall": 0.8619,
+      "f1": 0.7457,
+      "rocAuc": 0.9407,
+      "threshold": 0.35,
+      "confusion": {
+        "tn": 24049,
+        "fp": 3440,
+        "fn": 1056,
+        "tp": 6591
+      },
+      "validationF1": 0.7454,
+      "trainSeconds": 2.7
+    },
+    "baselineMajority": {
+      "accuracy": 0.7824,
+      "f1": 0.0,
+      "note": "always 'no failure'"
+    }
+  },
+  "regression": {
+    "RandomForest": {
+      "mae": 22.67,
+      "rmse": 31.2,
+      "r2": 0.9402,
+      "maeAtRisk": 11.29,
+      "validationMae": 22.96,
+      "trainSeconds": 131.8
+    },
+    "HistGradientBoosting": {
+      "mae": 21.99,
+      "rmse": 32.95,
+      "r2": 0.9334,
+      "maeAtRisk": 9.57,
+      "validationMae": 22.35,
+      "trainSeconds": 2.0
+    },
+    "baselineMedian": {
+      "mae": 104.3,
+      "rmse": 139.04,
+      "r2": -0.1868,
+      "maeAtRisk": 67.2
+    }
+  },
+  "chosen": {
+    "classifier": "HistGradientBoosting",
+    "regressor": "HistGradientBoosting",
+    "by": "validation F1 / validation MAE"
+  },
+  "featureImportance": [
+    {
+      "feature": "Tire_Pressure",
+      "label": "Tlak pneumatík",
+      "drop": 0.0988
+    },
+    {
+      "feature": "SoH",
+      "label": "Zdravie batérie (SoH)",
+      "drop": 0.0911
+    },
+    {
+      "feature": "Brake_Pad_Wear",
+      "label": "Opotrebenie bŕzd",
+      "drop": 0.0869
+    },
+    {
+      "feature": "Motor_Vibration",
+      "label": "Vibrácie motora",
+      "drop": 0.0658
+    },
+    {
+      "feature": "Battery_Temperature",
+      "label": "Teplota batérie",
+      "drop": 0.0353
+    },
+    {
+      "feature": "Motor_Temperature",
+      "label": "Teplota motora",
+      "drop": 0.0205
+    },
+    {
+      "feature": "Suspension_Load",
+      "label": "Záťaž podvozku",
+      "drop": 0.0178
+    },
+    {
+      "feature": "Reg_Brake_Efficiency",
+      "label": "Účinnosť rekuperácie",
+      "drop": 0.0156
+    },
+    {
+      "feature": "Charge_Cycles",
+      "label": "Nabíjacie cykly",
+      "drop": 0.0083
+    },
+    {
+      "feature": "Tire_Temperature",
+      "label": "Teplota pneumatík",
+      "drop": 0.0003
+    },
+    {
+      "feature": "Load_Weight",
+      "label": "Náklad",
+      "drop": 0.0001
+    },
+    {
+      "feature": "Route_Roughness",
+      "label": "Drsnosť trasy",
+      "drop": 0.0001
+    },
+    {
+      "feature": "Distance_Traveled",
+      "label": "Prejdené za 15 min",
+      "drop": 0.0001
+    },
+    {
+      "feature": "Battery_Voltage",
+      "label": "Napätie batérie",
+      "drop": 0.0
+    },
+    {
+      "feature": "Ambient_Temperature",
+      "label": "Vonkajšia teplota",
+      "drop": -0.0
+    },
+    {
+      "feature": "Brake_Pressure",
+      "label": "Tlak bŕzd",
+      "drop": -0.0
+    },
+    {
+      "feature": "Power_Consumption",
+      "label": "Odber",
+      "drop": -0.0001
+    }
+  ],
+  "originalLabels": {
+    "RandomForest": {
+      "rocAuc": 0.497,
+      "rulMae": 61.61
+    },
+    "HistGradientBoosting": {
+      "rocAuc": 0.4975,
+      "rulMae": 53.77
+    },
+    "rulMaeMedianBaseline": 53.77,
+    "failureRate": 0.0988
+  },
+  "sklearn": "1.9.1"
+}

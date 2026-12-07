@@ -25,6 +25,7 @@ const ShadowPage = lazy(() => import("./pages/ShadowPage").then((m) => ({ defaul
 const TrackPage = lazy(() => import("./pages/TrackPage").then((m) => ({ default: m.TrackPage })));
 const CourierPage = lazy(() => import("./pages/CourierPage").then((m) => ({ default: m.CourierPage })));
 const GatePage = lazy(() => import("./pages/GatePage").then((m) => ({ default: m.GatePage })));
+const MaintenancePage = lazy(() => import("./pages/MaintenancePage").then((m) => ({ default: m.MaintenancePage })));
 
 // before the first render, so the page never flashes in the wrong colours
 applyTheme(loadTheme());
@@ -122,6 +123,16 @@ createRoot(root).render(
                 <RequireAuth roles={["security"]}>
                   <Suspense fallback={<Spinner label="Načítavam…" className="py-20" />}>
                     <GatePage />
+                  </Suspense>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="maintenance"
+              element={
+                <RequireAuth roles={["maintenance"]}>
+                  <Suspense fallback={<Spinner label="Načítavam…" className="py-20" />}>
+                    <MaintenancePage />
                   </Suspense>
                 </RequireAuth>
               }

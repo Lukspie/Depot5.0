@@ -74,6 +74,8 @@ def run_seed(db: Session, settings: Settings, day: date | None = None) -> None:
     step(db, "reference:v1", lambda: seed_reference(db))
     step(db, "users:v1", lambda: seed_users(db, settings))
     step(db, "users:v2", lambda: seed_users_v2(db, settings))
+    # phase 8: the maintenance worker (adds missing accounts, keeps existing passwords)
+    step(db, "users:v3", lambda: seed_users_v2(db, settings))
     step(db, "geo:v1", lambda: seed_geo(db))
     step(db, "gate-plates:v1", lambda: seed_gate_plates(db))
     step(db, f"depot-layouts:{data_version()}", lambda: seed_depot_layouts(db))

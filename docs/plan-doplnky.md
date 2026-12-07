@@ -370,6 +370,12 @@ Vizuálne ciele sú schválené makety: `docs/design/maketa-dispecing/` (README 
 4. *Hľadanie Ctrl K:* default balík (čiarový kód), ŠPZ, jazda a brána, výsledok otvorí detail balíka, vozidlo vo Flotile alebo tieň.
 5. *Poradie:* 1 → 2 → 3 → 4 → 5 → 6. Tieň (krok 5) je najväčší. Ak by nestačil čas, navrhnem orezanie kroku 6, nie tieňa.
 
+## Fáza 8 – prediktívna údržba elektrických dodávok (2. 12. 2026) *(hotové, ADR-072 až 075, docs/fazy/faza-8-udrzba-dodavok.md)*
+Zadanie predmetu: dataset (min. 1 000 záznamov), čistenie, analýza, 2 vizualizácie, 2 ML algoritmy s metrikami, aspoň 3 typy opatrení s 2 faktormi, prepojenie s IS (API, frontend, databáza). Schválené s defaultmi:
+- dataset Kaggle EVIoT-PredictiveMaint. Pôvodné ciele sú šum, preto sa štítky odvodzujú zo senzorov (používateľ zvolil „re-label“),
+- rola údržbár (`udrzbar`), nová 2D stránka `/maintenance` s nabíjacím parkoviskom Budimíra (nie 3D tieň),
+- Random Forest vs. HistGradientBoosting, 4 opatrenia (odstavenie, nočný servis, obmedzenie, sledovanie) podľa rizika, nákladov, času a priority.
+
 ## Po odovzdaní
 - 5d krok 3 (incidenty v živej simulácii), krok 4 okrem prahu 15 min (výber zo zoznamov s predikciou, rezerva do závislých odchodov, nové KPI, horizont ďalšieho dňa, golden testy), krok 6 (e2e Playwright).
 - 5d krok 5 okrem uzavretia starých alarmov (deduplikácia, automatické uzatváranie vyriešených).

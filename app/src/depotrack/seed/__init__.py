@@ -125,6 +125,7 @@ def _role_password(settings: Settings, role: UserRole) -> str:
         UserRole.OPERATOR: settings.seed_operator_password,
         UserRole.SECURITY: settings.seed_security_password,
         UserRole.COURIER: settings.seed_courier_password,
+        UserRole.MAINTENANCE: settings.seed_maintenance_password,
     }[role]
     if not value:
         raise RuntimeError(f"SEED_{role.value.upper()}_PASSWORD is not set (see .env.example)")

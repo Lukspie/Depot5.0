@@ -12,7 +12,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from depotrack.models import Alert, Depot, Direction, Door, GateEvent, Parcel, Trip, User
+from depotrack.models import Alert, Depot, Direction, Door, GateEvent, Parcel, Trip, User, Vehicle
 from depotrack.models.enums import UserRole
 
 SWITCHERS = frozenset({UserRole.ADMIN, UserRole.DISPATCHER})
@@ -81,6 +81,7 @@ def check_parcel(db: Session, user: User, parcel: Parcel) -> None:
 def alert_depots(db: Session, alerts: Iterable[Alert]) -> dict[int, int | None]:
     """Alert id -> depot id: a gate alert by its passage, a cascade by its regional trip, a
     wrong-direction alert by the parcel's direction, a scanner alert by the door of the device.
+    a van health alert by the van's home depot.
     None when the alert cannot be placed (shown only to those who see every depot)."""
     from depotrack.services import ml_scanner  # the scanner model knows the door of a device
 
@@ -115,6 +116,10 @@ def alert_depots(db: Session, alerts: Iterable[Alert]) -> dict[int, int | None]:
             risk = ml_scanner.LATEST.get(ref)
             if risk is not None and risk.door_code:
                 depot = door_depot(db, risk.door_code)
+        elif a.ref_type == "vehicle":  # electric van health (phase 8): the van's home depot
+            depot = db.execute(
+                select(Vehicle.depot_id).where(Vehicle.plate == ref)
+            ).scalar_one_or_none()
         out[a.id] = depot
     return out
 

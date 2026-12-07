@@ -9,6 +9,7 @@ class UserRole(StrEnum):
     OPERATOR = "operator"
     SECURITY = "security"
     COURIER = "courier"
+    MAINTENANCE = "maintenance"  # maintenance of the electric vans (phase 8, ADR-074)
 
 
 class DepotKind(StrEnum):
@@ -110,3 +111,29 @@ class AlertSeverity(StrEnum):
     INFO = "info"
     WARNING = "warning"
     CRITICAL = "critical"
+
+
+class VanComponent(StrEnum):
+    """Component of an electric van the predictive maintenance watches (phase 8, ADR-073)."""
+
+    BATTERY = "battery"
+    MOTOR = "motor"
+    BRAKES = "brakes"
+    TIRES = "tires"
+
+
+class VanActionKind(StrEnum):
+    """Measure proposed from the prediction (phase 8, ADR-075)."""
+
+    STOP = "stop"  # take out of service now, corrective repair
+    NIGHT_SERVICE = "night_service"  # planned service in the night window while it charges
+    RESTRICT = "restrict"  # keep running with limits (charge to 80 %, lighter load)
+    MONITOR = "monitor"  # no action, watch the trend
+
+
+class VanActionStatus(StrEnum):
+    PROPOSED = "proposed"
+    APPROVED = "approved"
+    DONE = "done"
+    REJECTED = "rejected"
+    OBSOLETE = "obsolete"  # the prediction changed before anybody decided

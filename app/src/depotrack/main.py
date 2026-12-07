@@ -22,6 +22,7 @@ from depotrack.api import (
     gate,
     internal,
     loading,
+    maintenance,
     ml,
     notifications,
     public,
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
     app.include_router(depots.router)
     app.include_router(shadow.router)
     app.include_router(actions.router)
+    app.include_router(maintenance.router)
     app.include_router(loading.router)
     app.include_router(fleet.router)
     app.include_router(courier.router)

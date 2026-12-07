@@ -10,11 +10,13 @@ from depotrack.core.db import get_session_factory
 from depotrack.core.sessions import purge_expired_sessions
 from depotrack.ml.delay import delay_model
 from depotrack.ml.scanner import scanner_model
+from depotrack.ml.van import van_model
 from depotrack.services import telematics
 from depotrack.services.alerts import alert_event
 from depotrack.services.ml_eta import refresh_ml_eta
 from depotrack.services.ml_scanner import score_scanners
 from depotrack.services.trip_plan import operating_day_of
+from depotrack.services.van_health import score_vans
 
 log = logging.getLogger(__name__)
 
@@ -31,8 +33,9 @@ _last_ml_run: datetime | None = None
 
 
 def ml_job() -> None:
-    """Every 5 simulated minutes: scanner risk scores (ADR-058) and the ML arrival prediction
-    of the planned trips (ADR-057). Each part on its own: one failing does not stop the other."""
+    """Every 5 simulated minutes: scanner risk scores (ADR-058), the ML arrival prediction
+    of the planned trips (ADR-057) and the health of the electric vans in 15-minute slots
+    (ADR-072). Each part on its own: one failing does not stop the others."""
     global _last_ml_run
     now = telematics.sim_now_or_none()
     if now is None:  # never compute with the wall clock
@@ -48,6 +51,10 @@ def ml_job() -> None:
         _eta_part(now)
     except Exception:
         log.exception("ML arrival prediction failed")
+    try:
+        _van_part(now)
+    except Exception:
+        log.exception("van health scoring failed")
 
 
 def _scanner_part(now: datetime) -> None:
@@ -56,6 +63,18 @@ def _scanner_part(now: datetime) -> None:
         return
     with get_session_factory()() as db:
         alerts = score_scanners(db, scanners, telematics.devices(), telematics.device_metrics, now)
+        db.commit()
+        events = [alert_event(c.alert) for c in alerts if c.created]
+    if events:
+        telematics.broadcast_many("alerts", "alert", events)
+
+
+def _van_part(now: datetime) -> None:
+    model = van_model()
+    if model is None:
+        return
+    with get_session_factory()() as db:
+        alerts = score_vans(db, model, now, telematics.van_telemetry)
         db.commit()
         events = [alert_event(c.alert) for c in alerts if c.created]
     if events:

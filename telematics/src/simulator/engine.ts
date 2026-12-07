@@ -28,6 +28,7 @@ import {
   type CourierEvent,
   type CourierSchedule,
 } from "./couriers.js";
+import { vanTelemetryAt, type VanInput, type VanTelemetry } from "./evs.js";
 import { depotGateMix, gateMix } from "./gatemix.js";
 import { rngFor } from "./rng.js";
 import type { RoadRouter } from "./roads.js";
@@ -1347,6 +1348,27 @@ export class Engine {
     if (running) return running;
     const past = own.filter((s) => s.returnAt <= now);
     return past[past.length - 1] ?? own[0] ?? null;
+  }
+
+  /**
+   * Battery, charging and condition sensors of electric vans (phase 8, ADR-072) at the given times
+   * (default: now). Pure computation from the loaded rounds, no state kept here.
+   */
+  vanTelemetry(vans: readonly VanInput[], times?: readonly number[]): { at: number; vans: VanTelemetry[] }[] {
+    const at = times && times.length > 0 ? times : [this.deps.clock.now()];
+    return at.map((t) => ({
+      at: t,
+      vans: vans.map((v) => vanTelemetryAt(this.seedValue, v, this.courierOf(v.plate, t), t, this.nextCourierOf(v.plate, t))),
+    }));
+  }
+
+  /** The van's next round that has not started loading yet (for the maintenance view). */
+  private nextCourierOf(plate: string, now: number): CourierSchedule | null {
+    return (
+      this.courierSchedules()
+        .filter((s) => s.route.vehiclePlate === plate && s.loadStart > now)
+        .sort((a, b) => a.loadStart - b.loadStart)[0] ?? null
+    );
   }
 
   private courierVehicleEvent(plate: string, s: CourierSchedule, now: number): { data: VehicleEventData; pos: Position } {

@@ -36,11 +36,12 @@ def test_login_info_is_public_and_from_the_data(
     assert body["servicesOk"] is True and body["telemetryLive"] is True
     assert body["sessionHours"] == 8
     accounts = body["demoAccounts"]
-    assert [(a["username"], a["role"]) for a in accounts][:4] == [
+    assert [(a["username"], a["role"]) for a in accounts][:5] == [
         ("admin", "admin"),
         ("dispecer", "dispatcher"),
         ("operator", "operator"),
         ("ochranka", "security"),
+        ("udrzbar", "maintenance"),
     ]
     assert {a["username"] for a in accounts if a["role"] == "courier"} == {
         "kurier01",

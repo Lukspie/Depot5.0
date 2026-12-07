@@ -1,4 +1,4 @@
-# ML modely Depot 5.0 (Fáza 6)
+# ML modely Depot 5.0 (Fáza 6 a 8)
 
 > Pre koho: kto píše kapitolu dokumentácie o ML, alebo model pretrénuje. Ku každému modelu: dáta, príznaky, metriky, obmedzenia. Rozhodnutia sú v ADR-057 a ďalších.
 
@@ -208,3 +208,81 @@ SERVICE_TOKEN=<z .env> python ml/dock_scanner.py --device DOCK-SCN-06 --camera 0
   - krabice idú jedna po druhej, dve dotýkajúce sa sa zlejú do jednej,
   - kód musí byť na snímke dosť veľký (QR ~80 px a viac),
   - test na skutočnom páse a s reálnou kamerou ešte nebol, ostáva na demo s krabicami.
+
+## 5. Prediktívna údržba elektrických dodávok (Fáza 8)
+
+Rozhodnutia sú v ADR-072 až 075.
+
+**Dataset:** Kaggle [EVIoT-PredictiveMaint](https://www.kaggle.com/datasets/datasetengineer/eviot-predictivemaint-dataset) (datasetengineer, CC BY-NC-SA 4.0).
+- Súbor `EV_Predictive_Maintenance_Dataset_15min.csv` (89 MB) sa stiahne ručne do `ml/data/` (v `.gitignore`).
+- 175 393 riadkov po 15 minútach, 2020–2024, 24 senzorov a 5 cieľov.
+
+```bash
+pip install -r ml/requirements-host.txt
+python ml/ev_prepare.py   # na hostovi: čistenie, analýza, 2 grafy -> docs/ml/, frontend/public/ml/
+# Git Bash na Windows: MSYS_NO_PATHCONV=1 a $(pwd -W) namiesto $PWD
+docker compose run --rm --no-deps -u root -v "$PWD/ml:/app/ml" app python ml/train_ev.py   # v image app, ~5 min
+docker compose build app
+```
+
+### Čistenie a analýza (`ml/ev_prepare.py`)
+
+| Krok | Výsledok |
+| --- | --- |
+| chybné časy, chýbajúce hodnoty, duplikáty (aj duplicitné časy) | 0 |
+| hodnoty mimo fyzikálneho rozsahu (SoC 0–1, napätie 150–450 V …) | 0 |
+| neúplný posledný rok | 1 riadok (1. 1. 2025) vyhodený |
+| riadky s outlierom podľa IQR 1,5× | 98 %, **nevyhadzujú sa** (pozri nižšie) |
+| po čistení | **175 392 riadkov** |
+
+Zistenia (`ml/artifacts/ev_data_report.json`):
+- **Ciele datasetu sú šum.** Najväčšia |r| medzi senzorom a cieľom je 0,009. Autokorelácia susedných 15-min riadkov je 0,00, takže každý riadok je vygenerovaný zvlášť a nejde o časový rad jedného vozidla. Oba algoritmy majú na pôvodnej poruche ROC-AUC 0,50 a na pôvodnom RUL MAE horšie ako medián (`originalLabels`).
+- **Každý senzor je bimodálny:** ~85 % hodnôt je v úzkom pásme bežnej prevádzky a ~15 % v oddelenom anomálnom režime (napr. SoH 0,90–1,00 oproti 0,40–0,60). IQR by preto zahodil skoro všetko, a pritom anomálie sú presne to, čo sa má model naučiť.
+
+Vizualizácie (sú aj na stránke Údržba dodávok, záložka „Model a dáta“):
+
+| | |
+| --- | --- |
+| ![Korelácie](../docs/ml/ev-1-korelacie.png) | ![Senzory](../docs/ml/ev-2-senzory.png) |
+| 1. Korelačná matica senzorov a cieľov: všetko ~0 | 2. Rozdelenie 6 senzorov: bežná prevádzka, anomálny režim, hranica zdravého pásma a kritická hodnota |
+
+### Štítky (ADR-073)
+
+Pôvodné ciele sa nedajú naučiť, preto štítky vznikajú zo senzorov pravidlom v `app/src/depotrack/ml/van.py`. To isté pravidlo app používa na vysvetlenie, ktorý komponent je slabý.
+1. **Stres komponentu** (batéria, motor, brzdy, pneumatiky a podvozok) je „noisy OR“ jeho senzorov. Senzor má 0 v zdravom pásme (p75, pri „nízke je zlé“ p25) a 1 pri kritickej hodnote (p99 / p01).
+2. **Degradácia** D je noisy OR komponentov (každý komponent váži rovnako, ktorýkoľvek sám vie vozidlo „dorobiť“).
+3. **RUL** = 365 d · exp(−3,085 · D²), so šumom na D (σ 0,08) aj na RUL (log-normálny, σ 0,15).
+4. **Porucha do 30 dní** = RUL ≤ 30 (pri D ≈ 0,9, teda jeden komponent blízko kritickej hodnoty). V dátach je to 21,5 % riadkov, lebo väčšina riadkov má aspoň jeden anomálny senzor.
+
+Prvá verzia (vážený súčet, váhy komponentov 0,6–0,9) nedala poruchu ani brzdám či pneumatikám na kritickej hodnote, druhá mala nerovnaké váhy komponentov a brzdy či pneumatiky sa nikdy nemohli stať poruchou. Test `test_the_trained_model_separates_a_healthy_and_a_failing_van` a demo poruchy simulátora to teraz strážia.
+
+### Porovnanie algoritmov (`ml/train_ev.py`)
+
+Delenie podľa času: tréning 2020–2022, validácia 2023 (prah podľa F1, výber modelu), **test 2024** (35 136 riadkov). Finálny model sa učí na 2020–2023. Príznaky: 17 senzorov (`FEATURES` vo `van.py`), SoC a jazdné veličiny bez vplyvu na opotrebenie nie.
+
+| Test 2024 | RandomForest | **HistGradientBoosting** (vybraný) | Baseline |
+| --- | --- | --- | --- |
+| Accuracy | 0,869 | 0,872 | 0,782 (vždy „bez poruchy“) |
+| Precision / Recall | 0,652 / 0,858 | 0,657 / 0,862 | — |
+| **F1** | 0,741 | **0,746** | 0 |
+| ROC-AUC | 0,938 | 0,941 | 0,5 |
+| **MAE RUL** | 22,7 d | **22,0 d** | 104,3 d (medián) |
+| MAE RUL pri RUL ≤ 30 d | 11,3 d | 9,6 d | — |
+| R² RUL | 0,940 | 0,933 | −0,19 |
+| tréning (klasifikátor / regresor) | 44 s / 132 s | 3 s / 2 s | |
+
+- Oba algoritmy sú si v kvalite blízko. HistGradientBoosting vyhral na validácii (F1 0,745 vs. 0,743, MAE 22,4 vs. 23,0 d) a trénuje sa 16–66× rýchlejšie. Prah klasifikátora 0,35 (najlepšie F1 na validácii): radšej falošný poplach ako prehliadnutá porucha (recall 0,86). Artefakt s oboma modelmi má 0,7 MB.
+- Najdôležitejšie príznaky (permutačná dôležitosť, pokles ROC-AUC): tlak pneumatík 0,10, SoH 0,09, opotrebenie bŕzd 0,09, vibrácie motora 0,07, teplota batérie 0,04, teda tie, z ktorých je stres. Šumové príznaky (napätie, okolitá teplota, náklad) sú blízko nule.
+
+### V aplikácii
+
+- **Simulácia** (telematika, `evs.ts`, ADR-072): 8 dodávok Budimíra má batériu 110 kWh (okruh 130–210 km), nabíjačky 11 kW a senzory v rozdeleniach datasetu. Demo poruchy: KE-305KR batéria od 16:00, KE-302KR brzdy od 15:00, KE-307KR pneumatika od 19:00.
+- **Hodnotenie** (`services/van_health.py`) beží každých 15 sim. minút aj spätne. Výsledok ide do `van_health_predictions`, návrh opatrenia do `van_maintenance_actions` (`services/van_decision.py`, ADR-075).
+- **Obrazovka** `/maintenance` (rola údržbár, účet `udrzbar`):
+  - parkovisko s nabíjačkami a fronta opatrení,
+  - detail dodávky (graf 24 h, senzory voči pásmam, porovnanie opatrení),
+  - záložka „Model a dáta“.
+- **Obmedzenia:**
+  - model sa učí zdokumentované pravidlo nad reálnymi rozdeleniami senzorov, nie skutočné poruchy (tie dataset neobsahuje),
+  - ceny opatrení sú predpoklady prototypu (ADR-075),
+  - demo poruchy sa opakujú každý prevádzkový deň.

@@ -14,7 +14,7 @@ os.environ["LOGIN_RATE_LIMIT"] = "1000/minute"
 os.environ["SERVICE_TOKEN"] = "test-service-token"
 os.environ["WS_TICKET_SECRET"] = "test-ws-secret-0123456789abcdef0123456789"
 os.environ["SEED_PARCELS_PER_DAY"] = "200"
-for _role in ("ADMIN", "DISPATCHER", "OPERATOR", "SECURITY", "COURIER"):
+for _role in ("ADMIN", "DISPATCHER", "OPERATOR", "SECURITY", "COURIER", "MAINTENANCE"):
     os.environ[f"SEED_{_role}_PASSWORD"] = f"{_role.lower()}-test-heslo"
 
 from collections.abc import Callable, Iterator  # noqa: E402

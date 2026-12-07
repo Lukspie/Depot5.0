@@ -3,7 +3,7 @@
 import type { Role } from "../api/auth";
 import type { Tone } from "../components/ui";
 
-export const ROLES: Role[] = ["admin", "dispatcher", "operator", "security", "courier"];
+export const ROLES: Role[] = ["admin", "dispatcher", "operator", "security", "courier", "maintenance"];
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: "Administrátor",
@@ -11,6 +11,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   operator: "Operátor nakládky",
   security: "Ochranka",
   courier: "Kuriér",
+  maintenance: "Údržbár",
 };
 
 export const ROLE_TONE: Record<Role, Tone> = {
@@ -19,6 +20,7 @@ export const ROLE_TONE: Record<Role, Tone> = {
   operator: "ok",
   security: "warn",
   courier: "neutral",
+  maintenance: "ok",
 };
 
 export interface NavItem {
@@ -46,6 +48,7 @@ export const NAV: NavItem[] = [
   { to: "/fleet", label: "Flotila", roles: ["dispatcher"], ready: true, section: "ops" },
   { to: "/loading", label: "Nakládka", roles: ["operator"], ready: true, section: "ops" },
   { to: "/gate", label: "Brána", roles: ["security"], ready: true, section: "ops" },
+  { to: "/maintenance", label: "Údržba dodávok", roles: ["maintenance"], ready: true, section: "ops" },
   { to: "/courier", label: "Kuriéri", roles: ["courier", "dispatcher"], ready: true, section: "ops", labelFor: { courier: "Moje zastávky" } },
   { to: "/admin", label: "Administrácia", roles: [], ready: true, section: "system" },
   { to: "/system", label: "Stav systému", roles: ALL, ready: true, section: "system" },

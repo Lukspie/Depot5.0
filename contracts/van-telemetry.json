@@ -1,0 +1,25 @@
+{
+  "description": "Electric van telemetry (phase 8, ADR-072): the sensor keys telematics sends in /internal/vans/telemetry and the components it can fail and repair. Checked by app/tests/test_van_maintenance.py and telematics/tests/evs.test.ts.",
+  "readings": [
+    "soh",
+    "batteryVoltage",
+    "batteryCurrent",
+    "batteryTemp",
+    "chargeCycles",
+    "motorTemp",
+    "motorVibration",
+    "powerConsumption",
+    "brakePadWear",
+    "brakePressure",
+    "regenEfficiency",
+    "tirePressure",
+    "tireTemp",
+    "suspensionLoad",
+    "ambientTemp",
+    "loadWeight",
+    "routeRoughness",
+    "distanceKm"
+  ],
+  "components": ["battery", "motor", "brakes", "tires"],
+  "statuses": ["charging", "charged", "loading", "driving", "parked"]
+}

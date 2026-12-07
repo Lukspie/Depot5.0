@@ -1,4 +1,8 @@
 # host scripts of phase 6 (gate_video.py, dock_scanner.py, labels.py); the models run in the app
+# phase 8: ev_prepare.py (cleaning, analysis and the 2 charts of the EV dataset, ADR-073)
+pandas>=2.2
+matplotlib>=3.8
+scikit-learn==1.9.1
 opencv-python>=4.8,<6
 numpy>=1.26
 pillow>=10

@@ -7,8 +7,8 @@
 
 import { errors, jwtVerify, type JWTPayload } from "jose";
 
-export type Role = "admin" | "dispatcher" | "operator" | "security" | "courier";
-const ROLES: readonly string[] = ["admin", "dispatcher", "operator", "security", "courier"];
+export type Role = "admin" | "dispatcher" | "operator" | "security" | "courier" | "maintenance";
+const ROLES: readonly string[] = ["admin", "dispatcher", "operator", "security", "courier", "maintenance"];
 
 export interface TicketClaims {
   userId: string;

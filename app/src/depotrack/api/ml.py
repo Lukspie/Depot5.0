@@ -9,6 +9,7 @@ from depotrack.core.rbac import DbSession, require_role
 from depotrack.ml.delay import delay_model, model_card
 from depotrack.ml.gate import gate_models
 from depotrack.ml.scanner import scanner_model
+from depotrack.ml.van import van_model
 from depotrack.models import Trip, User
 from depotrack.models.enums import TripKind, UserRole
 from depotrack.schemas.internal import CamelModel
@@ -87,6 +88,12 @@ def ml_status(_: Staff) -> MlStatusOut:
                 title="Prediktívna údržba skenerov",
                 available=scanner_model() is not None,
                 metrics=model_card("scanner_model"),
+            ),
+            ModelStatus(
+                name="van",
+                title="Prediktívna údržba elektrických dodávok",
+                available=van_model() is not None,
+                metrics=model_card("van_model"),
             ),
         ]
     )

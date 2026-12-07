@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getJson, isApiError, sendJson } from "./client";
 
-export type Role = "admin" | "dispatcher" | "operator" | "security" | "courier";
+export type Role = "admin" | "dispatcher" | "operator" | "security" | "courier" | "maintenance";
 
 export interface User {
   id: number;

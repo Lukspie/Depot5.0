@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     seed_operator_password: str | None = None
     seed_security_password: str | None = None
     seed_courier_password: str | None = None
+    seed_maintenance_password: str | None = None
     seed_parcels_per_day: int = 1500
     seed_random_seed: int = 42
     # day of the simulated parcels; defaults to today

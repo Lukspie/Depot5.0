@@ -97,6 +97,7 @@ Predvolené hodnoty v `.env.example` slúžia **len na vývoj a demo**.
 | `dispecer3` | Dispečer, nočná zmena (Zuzana Molnárová) | `SEED_DISPATCHER_PASSWORD` | `dispecer-demo-2026` |
 | `operator` | Operátor nakládky | `SEED_OPERATOR_PASSWORD` | `operator-demo-2026` |
 | `ochranka` | Ochranka | `SEED_SECURITY_PASSWORD` | `ochranka-demo-2026` |
+| `udrzbar` | Údržbár elektrických dodávok, Budimír (Fáza 8) | `SEED_MAINTENANCE_PASSWORD` | `udrzbar-demo-2026` |
 | `kurier01` … `kurier08` | Kuriér, Budimír (Košice) | `SEED_COURIER_PASSWORD` | `kurier-demo-2026` |
 | `kurierza01` … `kurierza04` | Kuriér, Žilina | `SEED_COURIER_PASSWORD` | `kurier-demo-2026` |
 | `kurierba01` … `kurierba03` | Kuriér, Ivanka pri Dunaji (Bratislava-východ, Senec) | `SEED_COURIER_PASSWORD` | `kurier-demo-2026` |
@@ -114,6 +115,7 @@ Heslá sa nastavujú len pri prvom seede. Neskôr ich mení admin v aplikácii, 
 | http://localhost:8000/shadow?depot=BUD | dispečer, ochranka, admin | Digitálny tieň: 3D hala naživo s plávajúcimi panelmi, brány so senzormi, panely zariadení a kamiónov, hľadanie balíka, scenár „čo ak“ a akcie (dispečer) |
 | http://localhost:8000/board?key=tabula-demo-2026 | verejné (kľúč `BOARD_KEY`) | Tabuľa príchodov a odchodov |
 | http://localhost:8000/gate | ochranka, admin | Brána: fotka vozidla → typ a ŠPZ (model), rozhodnutie pravidiel, front „Čaká na ochranku“ (povoliť / zamietnuť s dôvodom, overiť kamión), audit prejazdov, povolené externé ŠPZ |
+| http://localhost:8000/maintenance | údržbár, admin | Údržba elektrických dodávok: nabíjacie parkovisko naživo (nabitie, nabíjanie, riziko poruchy), detail dodávky so senzormi a 24 h histórie, opatrenia na schválenie, záložka *Model a dáta* (porovnanie Random Forest a HistGradientBoosting, 2 vizualizácie datasetu; [docs/fazy/faza-8-udrzba-dodavok.md](docs/fazy/faza-8-udrzba-dodavok.md)) |
 | http://localhost:8000/courier | kuriér (dispečer len náhľad), admin | Mobilná appka kuriéra (na PC v ráme telefónu): nakládka, simulovaný Bluetooth skener, zastávky s typom doručenia a oknom, mapa, „Doručené“ / „Nezastihnutý“. Na telefóne cez `http://<IP PC>:8000/courier` ([docs/demo.md](docs/demo.md)) |
 | http://localhost:8000/track/&lt;token&gt; | verejné (odkaz zo SMS) | Sledovanie zásielky pre zákazníka (mobil) |
 | http://localhost:8000/admin | admin | Používatelia, smery, zariadenia, simulácia, simulované SMS |
@@ -216,3 +218,4 @@ cd frontend && npm ci && npm run dev
 - [x] Fáza 7b: demo (brána s pravidlami a ochrankou, mobilná appka kuriéra, 3 dispečeri, ranná nakládka)
 - [x] Fáza 7c: sklady (layouty 5 skladov z OSM, prevádzka Žiliny a Ivanky, brána každého skladu)
 - [x] Fáza 7d: UI/UX v2 podľa makiet (design systém, sieť skladov, login, dispečing, tieň) a vnútro skladu (triediaca linka, kontrolné body, návrh Depot 5.0; [docs/fazy/faza-7d-ui-v2.md](docs/fazy/faza-7d-ui-v2.md))
+- [x] Fáza 8: prediktívna údržba elektrických dodávok (dataset Kaggle EVIoT, 2 algoritmy, opatrenia, rola údržbár, parkovisko s nabíjačkami; [docs/fazy/faza-8-udrzba-dodavok.md](docs/fazy/faza-8-udrzba-dodavok.md))

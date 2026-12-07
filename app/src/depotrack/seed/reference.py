@@ -262,6 +262,8 @@ USERS = [
     UserDef("dispecer3", "Zuzana Molnárová", UserRole.DISPATCHER, "night"),
     UserDef("operator", "Peter Varga", UserRole.OPERATOR),
     UserDef("ochranka", "Milan Tóth", UserRole.SECURITY),
+    # maintenance of the electric vans in Budimír (phase 8, ADR-074)
+    UserDef("udrzbar", "Ján Mikuláš", UserRole.MAINTENANCE),
 ] + [
     UserDef(f"kurier{i:02d}", name, UserRole.COURIER)
     for i, name in enumerate(

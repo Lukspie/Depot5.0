@@ -1,0 +1,234 @@
+{
+  "source": "Kaggle datasetengineer/eviot-predictivemaint-dataset (CC BY-NC-SA 4.0)",
+  "cleaning": {
+    "rawRows": 175393,
+    "rawColumns": 30,
+    "badTimestamps": 0,
+    "missingValues": 0,
+    "duplicateRows": 0,
+    "duplicateTimestamps": 0,
+    "outOfPhysicalRange": {},
+    "droppedIncompleteYears": [
+      2025
+    ],
+    "iqrOutlierShareBySensor": {
+      "SoC": 0.15,
+      "SoH": 0.151,
+      "Battery_Voltage": 0.148,
+      "Battery_Current": 0.149,
+      "Battery_Temperature": 0.151,
+      "Charge_Cycles": 0.15,
+      "Motor_Temperature": 0.151,
+      "Motor_Vibration": 0.152,
+      "Motor_Torque": 0.149,
+      "Motor_RPM": 0.149,
+      "Power_Consumption": 0.149,
+      "Brake_Pad_Wear": 0.151,
+      "Brake_Pressure": 0.151,
+      "Reg_Brake_Efficiency": 0.149,
+      "Tire_Pressure": 0.15,
+      "Tire_Temperature": 0.15,
+      "Suspension_Load": 0.151,
+      "Ambient_Temperature": 0.128,
+      "Ambient_Humidity": 0.15,
+      "Load_Weight": 0.15,
+      "Driving_Speed": 0.15,
+      "Distance_Traveled": 0.149,
+      "Idle_Time": 0.151,
+      "Route_Roughness": 0.15
+    },
+    "rowsWithAnyIqrOutlier": 0.98,
+    "cleanRows": 175392
+  },
+  "analysis": {
+    "maxAbsCorrelationSensorToTarget": {
+      "Failure_Probability": 0.0038,
+      "RUL": 0.0054,
+      "TTF": 0.0073,
+      "Component_Health_Score": 0.006,
+      "Maintenance_Type": 0.009
+    },
+    "lag1Autocorrelation": {
+      "SoC": 0.0019,
+      "SoH": 0.0003,
+      "Charge_Cycles": -0.0006,
+      "RUL": -0.0004
+    },
+    "failureRate": 0.0988,
+    "maintenanceTypeCounts": {
+      "0": 122957,
+      "1": 26242,
+      "2": 17402,
+      "3": 8791
+    },
+    "meansByFailureLabel": {
+      "0": {
+        "SoH": 0.882,
+        "Battery_Temperature": 33.394,
+        "Brake_Pad_Wear": 0.298,
+        "RUL": 216.339
+      },
+      "1": {
+        "SoH": 0.881,
+        "Battery_Temperature": 33.448,
+        "Brake_Pad_Wear": 0.297,
+        "RUL": 216.61
+      }
+    },
+    "sensorQuantiles": {
+      "SoC": {
+        "p01": 0.013,
+        "p25": 0.824,
+        "p75": 0.941,
+        "p99": 0.998
+      },
+      "SoH": {
+        "p01": 0.413,
+        "p25": 0.912,
+        "p75": 0.971,
+        "p99": 0.999
+      },
+      "Battery_Voltage": {
+        "p01": 203.234,
+        "p25": 355.99,
+        "p75": 385.263,
+        "p99": 399.392
+      },
+      "Battery_Current": {
+        "p01": -193.204,
+        "p25": -45.27,
+        "p75": -21.758,
+        "p99": -10.494
+      },
+      "Battery_Temperature": {
+        "p01": 25.117,
+        "p25": 27.948,
+        "p75": 33.826,
+        "p99": 59.008
+      },
+      "Charge_Cycles": {
+        "p01": 101.207,
+        "p25": 129.489,
+        "p75": 188.313,
+        "p99": 686.865
+      },
+      "Motor_Temperature": {
+        "p01": 40.239,
+        "p25": 45.873,
+        "p75": 57.678,
+        "p99": 98.659
+      },
+      "Motor_Vibration": {
+        "p01": 0.204,
+        "p25": 0.289,
+        "p75": 0.465,
+        "p99": 1.934
+      },
+      "Motor_Torque": {
+        "p01": 101.186,
+        "p25": 129.469,
+        "p75": 188.026,
+        "p99": 393.292
+      },
+      "Motor_RPM": {
+        "p01": 1505.993,
+        "p25": 1646.972,
+        "p75": 1941.247,
+        "p99": 5866.5
+      },
+      "Power_Consumption": {
+        "p01": 20.115,
+        "p25": 22.923,
+        "p75": 28.809,
+        "p99": 78.67
+      },
+      "Brake_Pad_Wear": {
+        "p01": 0.102,
+        "p25": 0.159,
+        "p75": 0.276,
+        "p99": 0.98
+      },
+      "Brake_Pressure": {
+        "p01": 30.243,
+        "p25": 35.904,
+        "p75": 47.669,
+        "p99": 88.701
+      },
+      "Reg_Brake_Efficiency": {
+        "p01": 0.413,
+        "p25": 0.818,
+        "p75": 0.906,
+        "p99": 0.948
+      },
+      "Tire_Pressure": {
+        "p01": 20.346,
+        "p25": 30.59,
+        "p75": 33.535,
+        "p99": 34.94
+      },
+      "Tire_Temperature": {
+        "p01": 25.12,
+        "p25": 27.937,
+        "p75": 33.817,
+        "p99": 54.341
+      },
+      "Suspension_Load": {
+        "p01": 101.209,
+        "p25": 129.281,
+        "p75": 188.384,
+        "p99": 493.503
+      },
+      "Ambient_Temperature": {
+        "p01": -9.332,
+        "p25": 11.745,
+        "p75": 20.579,
+        "p99": 24.819
+      },
+      "Ambient_Humidity": {
+        "p01": 30.231,
+        "p25": 35.864,
+        "p75": 47.652,
+        "p99": 93.974
+      },
+      "Load_Weight": {
+        "p01": 505.814,
+        "p25": 647.084,
+        "p75": 940.974,
+        "p99": 1966.097
+      },
+      "Driving_Speed": {
+        "p01": 40.236,
+        "p25": 45.906,
+        "p75": 57.669,
+        "p99": 117.954
+      },
+      "Distance_Traveled": {
+        "p01": 0.116,
+        "p25": 2.938,
+        "p75": 8.791,
+        "p99": 96.594
+      },
+      "Idle_Time": {
+        "p01": 0.012,
+        "p25": 0.294,
+        "p75": 0.882,
+        "p99": 9.672
+      },
+      "Route_Roughness": {
+        "p01": 0.102,
+        "p25": 0.159,
+        "p75": 0.276,
+        "p99": 0.98
+      }
+    },
+    "finding": "The dataset's targets do not depend on the sensors (max |r| < 0.01, lag-1 autocorrelation ~0: every row is drawn independently). Models trained on them stay at chance level (ml/train_ev.py, originalLabels). The labels are derived from the sensors instead (depotrack/ml/van.py, ADR-073).",
+    "anomalyModeShare": {
+      "SoH": 0.1507,
+      "Battery_Temperature": 0.151,
+      "Charge_Cycles": 0.1503,
+      "Motor_Vibration": 0.1517,
+      "Brake_Pad_Wear": 0.1507,
+      "Tire_Pressure": 0.1497
+    }
+  }
+}

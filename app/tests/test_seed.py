@@ -39,7 +39,7 @@ def test_seed_is_idempotent_and_complete(db: Session) -> None:
     # + the vans of Žilina, Ivanka, and the parked vans of Dunajská Streda and Trenčín
     assert counts[Vehicle] == 12 + 8 + 4 + 3 + 6 + 4
     # admin, 3 dispatchers (one per shift), operator, security; couriers of Budimír, Žilina, Ivanka
-    assert counts[User] == 6 + 8 + 4 + 3
+    assert counts[User] == 6 + 1 + 8 + 4 + 3  # + the maintenance worker (phase 8)
     assert counts[Wave] == 2
     # 200 collected parcels + parcels brought by the 3 night trucks; one event each
     assert counts[Parcel] == counts[ParcelEvent]

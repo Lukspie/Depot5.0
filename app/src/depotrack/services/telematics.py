@@ -146,6 +146,28 @@ def start_maintenance(code: str, minutes: int) -> dict[str, Any] | None:
     return data
 
 
+def van_telemetry(
+    vans: list[dict[str, Any]], times: list[datetime] | None = None
+) -> list[dict[str, Any]] | None:
+    """Battery, charging and sensors of electric vans (phase 8, ADR-072) at the given times
+    (default now): [{at, vans: [...]}]. None if telematics is unreachable."""
+    body: dict[str, Any] = {"vans": vans}
+    if times:
+        body["times"] = [t.isoformat() for t in times]
+    try:
+        resp = httpx.post(
+            f"{get_settings().telematics_internal_url}/internal/vans/telemetry",
+            json=body,
+            headers=_headers(),
+            timeout=httpx.Timeout(5.0),
+        )
+        resp.raise_for_status()
+        return list(resp.json()["slots"])
+    except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
+        log.warning("cannot read van telemetry: %s", exc)
+        return None
+
+
 _positions: dict[str, tuple[float, dict[str, Any] | None]] = {}
 
 

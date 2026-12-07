@@ -19,6 +19,7 @@ const SEARCH_PLACEHOLDER: Record<User["role"], string | null> = {
   operator: "Hľadať bránu…",
   security: "Hľadať ŠPZ…",
   courier: null,
+  maintenance: null,
 };
 
 /** Ctrl K / ⌘K focuses the search field. */

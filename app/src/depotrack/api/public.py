@@ -32,6 +32,7 @@ ROLE_ORDER = (
     UserRole.DISPATCHER,
     UserRole.OPERATOR,
     UserRole.SECURITY,
+    UserRole.MAINTENANCE,
     UserRole.COURIER,
 )
 

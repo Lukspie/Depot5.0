@@ -230,3 +230,29 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* phase 8: charging yard of the electric vans (ChargingYard.tsx) */
+@keyframes van-cable-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+@keyframes van-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.van-cable {
+  animation: van-cable-flow 0.9s linear infinite;
+}
+.van-led,
+.van-bolt {
+  animation: van-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .van-cable,
+  .van-led,
+  .van-bolt {
+    animation: none;
+  }
+}

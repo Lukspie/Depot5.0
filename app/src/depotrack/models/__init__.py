@@ -14,6 +14,7 @@ from depotrack.models.parcels import (
     ParcelEvent,
     TrackingToken,
 )
+from depotrack.models.vans import VanHealthPrediction, VanMaintenanceAction
 
 __all__ = [
     "Alert",
@@ -36,6 +37,8 @@ __all__ = [
     "Trip",
     "User",
     "UserSession",
+    "VanHealthPrediction",
+    "VanMaintenanceAction",
     "Vehicle",
     "Wave",
 ]
